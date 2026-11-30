@@ -1,0 +1,14 @@
+import { createRequire } from "node:module";
+import { mkdir, writeFile } from "node:fs/promises";
+import path from "node:path";
+import { demoAliases, demoReactVersion, assertSingleReactRuntime } from "./demo-build-config.mjs";
+const require = createRequire(import.meta.url);
+const esbuild = process.env.SUPPORTDESK_ESBUILD_PATH ? require(process.env.SUPPORTDESK_ESBUILD_PATH) : require("esbuild");
+const nodePaths = process.env.SUPPORTDESK_DEPENDENCIES ? [path.resolve(process.env.SUPPORTDESK_DEPENDENCIES)] : [];
+await mkdir("demo", { recursive: true });
+const browserBuild = await esbuild.build({ entryPoints: ["scripts/demo-entry.tsx"], bundle: true, outfile: "demo/app.js", platform: "browser", format: "esm", jsx: "automatic", target: "es2022", minify: true, nodePaths, alias: demoAliases, metafile: true, define: { "process.env.NODE_ENV": '"production"' }, logLevel: "info" });
+assertSingleReactRuntime(browserBuild.metafile);
+console.log(`Verified one React runtime with matching ReactDOM ${demoReactVersion}.`);
+await esbuild.build({ entryPoints: ["scripts/local-demo.ts"], bundle: true, outfile: "demo/server.mjs", platform: "node", format: "esm", target: "node22", logLevel: "info" });
+await writeFile("demo/index.html", '<!doctype html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>SupportDesk | Campus support, made clear</title><link rel="icon" href="/favicon.svg"><link rel="stylesheet" href="/app.css"></head><body><div id="root"><main class="sd-loading"><h1>SupportDesk</h1><p>Starting the application. If this message stays here, refresh the page and check that the full project was extracted.</p><noscript>Enable JavaScript to use SupportDesk.</noscript></main></div><script type="module" src="/app.js"></script></body></html>');
+console.log("Local demo built. Run: node demo/server.mjs");

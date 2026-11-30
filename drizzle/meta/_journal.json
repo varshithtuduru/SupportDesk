@@ -1,0 +1,13 @@
+{
+  "version": "7",
+  "dialect": "sqlite",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "6",
+      "when": 1796050441847,
+      "tag": "0000_curious_clint_barton",
+      "breakpoints": true
+    }
+  ]
+}
